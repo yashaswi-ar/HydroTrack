@@ -123,7 +123,7 @@ def respond_to_alert(alert_id):
             alert_type = 'refill_needed',
             message    = (
                 'You have indicated you need a water refill. '
-                'Please check the supplier portal to place an order.'
+                'Please place an order.'
             ),
             is_read    = 0
         )

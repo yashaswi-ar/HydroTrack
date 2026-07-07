@@ -98,6 +98,7 @@
             <th>Cost / Litre</th>
             <th>Total Cost</th>
             <th>Supplier</th>
+            <th>Status</th>
             <th>Notes</th>
           </tr>
         </thead>
@@ -233,7 +234,7 @@ async function loadHistory() {
   const body = document.getElementById('historyBody');
 
   if (!logs.length) {
-    body.innerHTML = '<tr><td colspan="6" class="text-center text-muted" style="padding:2rem;">No deliveries logged yet.</td></tr>';
+    body.innerHTML = '<tr><td colspan="7" class="text-center text-muted" style="padding:2rem;">No deliveries logged yet.</td></tr>';
     return;
   }
 
@@ -244,6 +245,14 @@ async function loadHistory() {
       <td>${log.cost_per_litre ? '₹' + log.cost_per_litre : '—'}</td>
       <td>${log.total_cost ? '₹' + log.total_cost : '—'}</td>
       <td>${log.supplier_name || '—'}</td>
+      <td>
+        <span class="badge ${
+          log.status === 'Delivered'        ? 'badge-success' :
+          log.status === 'Out for Delivery' ? 'badge-info'    :
+          log.status === 'Confirmed'        ? 'badge-info'    :
+                                              'badge-warning'
+        }">${log.status || 'Pending'}</span>
+      </td>
       <td>${log.notes || '—'}</td>
     </tr>
   `).join('');

@@ -79,3 +79,16 @@ function setActiveNav() {
 }
 
 document.addEventListener('DOMContentLoaded', setActiveNav);
+
+async function respondToAlert(alertId, needsWater) {
+  const result = await post(`/api/alerts/${alertId}/respond`, {
+    needs_water: needsWater
+  });
+
+  if (needsWater) {
+    showToast('Refill request noted! Supplier will be notified.', 'warning');
+  } else {
+    showToast('Great! Alert marked as resolved.', 'success');
+  }
+  loadAlerts();
+}

@@ -314,7 +314,7 @@ function showTab(name, btn) {
   if (name === 'map')        loadRouteMap();
 }
 
-// ── Load users ────────────────────────────────────────
+// ── Load users ─────────────────────
 async function loadUsers() {
   const res   = await fetch('/supplier-agent/users', { credentials: 'include' });
   const users = await res.json();
@@ -636,15 +636,34 @@ async function loadRouteMap() {
 
   const res        = await fetch('/supplier-agent/deliveries', { credentials: 'include' });
   const deliveries = await res.json();
-  const seen = {};
-  const filtered = deliveries.filter(d => {
-  const key = `${d.user_name}-${d.status}`;
-  if (!seen[key]) {
-    seen[key] = true;
-    return true;
-  }
-  return false;
+  const userGroups = {};
+deliveries.forEach(d => {
+  if (!userGroups[d.user_name]) userGroups[d.user_name] = [];
+  userGroups[d.user_name].push(d);
 });
+
+const filtered = [];
+
+Object.values(userGroups).forEach(userDeliveries => {
+  const sorted = [...userDeliveries].sort((a, b) =>
+    new Date(a.delivery_date) - new Date(b.delivery_date)
+  );
+
+  const pending = sorted.find(d => d.status === 'Pending');
+  if (pending) filtered.push(pending);
+
+  const confirmed = sorted.find(d => d.status === 'Confirmed');
+  if (confirmed) filtered.push(confirmed);
+
+  const outForDelivery = sorted.find(d => d.status === 'Out for Delivery');
+  if (outForDelivery) filtered.push(outForDelivery);
+
+  const delivered = [...userDeliveries]
+    .sort((a, b) => new Date(b.delivery_date) - new Date(a.delivery_date))
+    .find(d => d.status === 'Delivered');
+  if (delivered) filtered.push(delivered);
+});
+
   // Status color and emoji map
   const statusConfig = {
     'Pending':           { color: '#FFC107', emoji: '⏳', label: 'Pending' },

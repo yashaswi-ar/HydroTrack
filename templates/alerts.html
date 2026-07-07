@@ -144,25 +144,41 @@ async function loadAlerts() {
   }
 
   // Build table rows
-  body.innerHTML = alerts.map(alert => {
-    const cfg = alertConfig[alert.alert_type] ||
-      { label: alert.alert_type, badge: 'badge-info', icon: '📢' };
+body.innerHTML = alerts.map(alert => {
+  const cfg = alertConfig[alert.alert_type] ||
+    { label: alert.alert_type, badge: 'badge-info', icon: '📢' };
 
-    return `
-      <tr>
-        <td style="white-space:nowrap;">${formatDateTime(alert.created_on)}</td>
-        <td><span class="badge ${cfg.badge}">${cfg.icon} ${cfg.label}</span></td>
-        <td>${alert.message}</td>
-        <td>
-          ${alert.is_read
-            ? '<span class="badge badge-gray">Read</span>'
-            : '<span class="badge badge-warning">Unread</span>'}
-        </td>
-      </tr>
-    `;
-  }).join('');
+  const readBadge = alert.is_read
+    ? '<span class="badge badge-gray">Read</span>'
+    : '<span class="badge badge-warning">Unread</span>';
+
+  const actionBtns = !alert.is_read ? `
+    <div style="display:flex;gap:0.4rem;flex-wrap:wrap;margin-top:0.5rem;">
+      <button class="btn btn-success"
+        style="padding:0.2rem 0.7rem;font-size:0.78rem;"
+        onclick="respondToAlert(${alert.id}, false)">
+        ✅ Water Available
+      </button>
+      <button class="btn btn-danger"
+        style="padding:0.2rem 0.7rem;font-size:0.78rem;"
+        onclick="respondToAlert(${alert.id}, true)">
+        🚨 Need Refill
+      </button>
+    </div>` : '';
+
+  return `
+    <tr>
+      <td style="white-space:nowrap;">${formatDateTime(alert.created_on)}</td>
+      <td><span class="badge ${cfg.badge}">${cfg.icon} ${cfg.label}</span></td>
+      <td>
+        ${alert.message}
+        ${actionBtns}
+      </td>
+      <td>${readBadge}</td>
+    </tr>
+  `;
+}).join('');
 }
-
 // ── Respond to weekly check-in ────────────────────────────
 async function respondAlert(needsWater) {
   if (!activeCheckinId) return;
